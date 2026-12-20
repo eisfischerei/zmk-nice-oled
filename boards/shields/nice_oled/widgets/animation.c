@@ -3,6 +3,18 @@
 #include <stdlib.h>
 #include <zephyr/kernel.h>
 
+#if IS_ENABLED(CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_DOGE)
+/* Doge spin (assets/doge.c): one loop per ANIMATION_PERIPHERAL_MS, then a pause. */
+extern const lv_img_dsc_t *doge_imgs[];
+extern const uint8_t doge_frame_count;
+
+static void doge_set_frame(void *obj, int32_t v) {
+    /* values run 0..count so every frame gets an equal slot; the end wraps to frame 0,
+     * which is also the pose held during the pause */
+    lv_image_set_src((lv_obj_t *)obj, doge_imgs[v % doge_frame_count]);
+}
+#endif
+
 LV_IMG_DECLARE(crystal_01);
 LV_IMG_DECLARE(crystal_02);
 LV_IMG_DECLARE(crystal_03);
@@ -202,6 +214,19 @@ void draw_animation(lv_obj_t *canvas, struct zmk_widget_screen *widget) {
 #if IS_ENABLED(CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL)
     lv_obj_center(art);
 
+#if IS_ENABLED(CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_DOGE)
+    lv_image_set_src(art, doge_imgs[0]);
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, art);
+    lv_anim_set_exec_cb(&a, doge_set_frame);
+    lv_anim_set_values(&a, 0, doge_frame_count);
+    lv_anim_set_duration(&a, CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_MS);
+    lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
+    lv_anim_set_repeat_delay(&a, CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_DOGE_PAUSE_MS);
+    lv_anim_start(&a);
+#else
+
 #if IS_ENABLED(CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_STREET_CHASE)
     lv_animimg_set_src(art, (const void **)street_chase_imgs, 16);
 #elif !IS_ENABLED(CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_GEM) && IS_ENABLED(CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_HEAD)
@@ -219,6 +244,7 @@ void draw_animation(lv_obj_t *canvas, struct zmk_widget_screen *widget) {
     lv_animimg_set_duration(art, CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_MS);
     lv_animimg_set_repeat_count(art, LV_ANIM_REPEAT_INFINITE);
     lv_animimg_start(art);
+#endif // CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_DOGE
 
 #else // IS_ENABLED(CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL)
       // IS_ENABLED(CONFIG_NICE_OLED_WIDGET_STATIC_IMAGE_PERIPHERAL)

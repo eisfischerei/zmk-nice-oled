@@ -397,8 +397,23 @@ config NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_STREET_CHASE
       A getaway car and a police car on a scrolling road, seen from above.
       It wins over the other peripheral animations when several are enabled.
 
+config NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_DOGE
+    bool "Enable spinning doge animation on peripheral"
+    default n
+    help
+      30-frame spinning doge (assets/doge.c). Plays one loop per
+      NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_MS, then rests for
+      NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_DOGE_PAUSE_MS. It wins over the
+      other peripheral animations when several are enabled.
+
+config NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_DOGE_PAUSE_MS
+    int "Pause between doge spins in milliseconds (0 = spin continuously)"
+    depends on NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_DOGE
+    default 8000
+
 config NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_MS
     int "Animation length in milliseconds"
+    default 1500 if NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_DOGE
     default 2400 if NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_STREET_CHASE
     # An explicit gem wins over the rest (same order as animation.c and battery.c).
     default 960 if NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_SMART_BATTERY_GEM
