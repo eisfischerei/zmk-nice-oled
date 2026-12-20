@@ -223,7 +223,7 @@ static void draw_grid(lv_obj_t *canvas) {
     lv_draw_image_dsc_t img_dsc;
     lv_draw_image_dsc_init(&img_dsc);
 
-    canvas_draw_img(canvas, -1, 95, &grid, &img_dsc);
+    canvas_draw_img(canvas, -1, CONFIG_NICE_OLED_WIDGET_WPM_GRAPH_CUSTOM_Y, &grid, &img_dsc);
 }
 
 static void draw_graph(lv_obj_t *canvas, const struct status_state *state) {
@@ -246,7 +246,7 @@ static void draw_graph(lv_obj_t *canvas, const struct status_state *state) {
 
         // modificar aqui par la posicion de la grafica
         points[i].x = -36 + i * 7.4;
-        points[i].y = 127 - (value * 32 / max);
+        points[i].y = (CONFIG_NICE_OLED_WIDGET_WPM_GRAPH_CUSTOM_Y + 32) - (value * 32 / max);
         // points[i].y = 132 - (value * 32 / max);
     }
 #else
@@ -269,7 +269,7 @@ static void draw_graph(lv_obj_t *canvas, const struct status_state *state) {
 
     for (int i = 0; i < 10; i++) {
         points[i].x = 0 + i * 7.4;
-        points[i].y = 97 - (state->wpm[i] - min) * 32 / range;
+        points[i].y = (CONFIG_NICE_OLED_WIDGET_WPM_GRAPH_CUSTOM_Y + 2) - (state->wpm[i] - min) * 32 / range;
     }
 #endif
 
@@ -283,17 +283,15 @@ static void draw_label(lv_obj_t *canvas, const struct status_state *state) {
     lv_draw_label_dsc_t label_dsc_wpm;
     init_label_dsc(&label_dsc_wpm, LVGL_FOREGROUND, &pixel_operator_mono_12, LV_TEXT_ALIGN_LEFT);
 
+    // WPM_NUMBER_MULTIPLIER = 5 shows keystrokes per minute (ZMK counts 5 keystrokes per word).
+    int value = state->wpm[9] * CONFIG_NICE_OLED_WIDGET_WPM_NUMBER_MULTIPLIER;
     char wpm_text[10] = {};
+    snprintf(wpm_text, sizeof(wpm_text), "%d", value);
 
-    snprintf(wpm_text, sizeof(wpm_text), "%d", state->wpm[9]);
-    // if wpm < 10, else if wpm => 10 and wpm < 100, else wpm >= 100
-    if (state->wpm[9] < 10) {
-        canvas_draw_text(canvas, CONFIG_NICE_OLED_WIDGET_WPM_LABEL_CUSTOM_X + 5, CONFIG_NICE_OLED_WIDGET_WPM_LABEL_CUSTOM_Y, 50, &label_dsc_wpm, wpm_text);
-    } else if (state->wpm[9] >= 10 && state->wpm[9] < 100) {
-        canvas_draw_text(canvas, CONFIG_NICE_OLED_WIDGET_WPM_LABEL_CUSTOM_X + 2, CONFIG_NICE_OLED_WIDGET_WPM_LABEL_CUSTOM_Y, 50, &label_dsc_wpm, wpm_text);
-    } else {
-        canvas_draw_text(canvas, CONFIG_NICE_OLED_WIDGET_WPM_LABEL_CUSTOM_X, CONFIG_NICE_OLED_WIDGET_WPM_LABEL_CUSTOM_Y, 50, &label_dsc_wpm, wpm_text);
-    }
+    // keep 1-3 digits centred on the 3-digit position (about 3 px per missing digit)
+    int digits = value < 10 ? 1 : (value < 100 ? 2 : 3);
+    canvas_draw_text(canvas, CONFIG_NICE_OLED_WIDGET_WPM_LABEL_CUSTOM_X + (3 - digits) * 3,
+                     CONFIG_NICE_OLED_WIDGET_WPM_LABEL_CUSTOM_Y, 50, &label_dsc_wpm, wpm_text);
 }
 #endif // IS_ENABLED(CONFIG_NICE_OLED_WIDGET_WPM_NUMBER)
 #endif // CONFIG_NICE_EPAPER_ON

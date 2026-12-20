@@ -562,6 +562,10 @@ config NICE_OLED_WIDGET_WPM_NUMBER
     bool "Enable NUMBER for WPM"
     default n
 
+config NICE_OLED_WIDGET_WPM_NUMBER_MULTIPLIER
+    int "Multiply the WPM number (5 = keystrokes per minute)"
+    default 1
+
 config NICE_OLED_WIDGET_WPM_SPEEDOMETER
     bool "Enable SPEEDOMETER for WPM"
     default n if NICE_OLED_ON
@@ -583,6 +587,10 @@ config NICE_OLED_WIDGET_WPM_GRAPH_FIXED_RANGE
 config NICE_OLED_WIDGET_WPM_GRAPH_FIXED_RANGE_MAX
     int "Fixed range maximum for WPM gauge/chart"
     default 100
+
+config NICE_OLED_WIDGET_WPM_GRAPH_CUSTOM_Y
+    int "Top of the WPM graph and grid on OLED (32 px tall)"
+    default 95
 
 endif # NICE_OLED_WIDGET_WPM_GRAPH
 
